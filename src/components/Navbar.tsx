@@ -18,10 +18,7 @@ export default function Navbar({
   const tabs: { id: ActiveTab; label: string }[] = [
     { id: "prep", label: "Persiapan" },
     { id: "stage", label: "Layar undian" },
-    {
-      id: "recap",
-      label: activeTab === "recap" ? "Rekap & laporan" : "Riwayat pemenang",
-    },
+    { id: "recap", label: "Riwayat Pemenang" },
   ];
 
   const handleResetClick = () => {
@@ -34,20 +31,16 @@ export default function Navbar({
   };
 
   return (
-    <header className="border-b border-slate-200/80 sticky top-0 z-40 backdrop-blur-md bg-white/95">
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-6 py-3.5">
+    <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/95 backdrop-blur-md">
+      <div className="mx-auto flex min-h-[60px] max-w-[800px] flex-wrap items-center justify-between gap-3 px-4 py-2">
         <div className="flex items-center gap-2.5">
-          <span className="text-xl font-extrabold tracking-tight text-[#5B4EE6]">
+          <span className="text-[24px] font-extrabold tracking-tight text-[#23a5eb]">
             undi.in
-          </span>
-          <span className="text-slate-300">/</span>
-          <span className="text-sm font-medium text-slate-500">
-            Workspace panitia
           </span>
         </div>
 
-        <div className="flex flex-wrap items-center gap-4 sm:gap-6">
-          <nav className="flex items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-4">
+          <nav className="flex flex-wrap items-center gap-1">
             {tabs.map((tab) => {
               const isActive = activeTab === tab.id;
               return (
@@ -55,9 +48,9 @@ export default function Navbar({
                   key={tab.id}
                   type="button"
                   onClick={() => onSelectTab(tab.id)}
-                  className={`rounded-lg px-3.5 py-1.5 text-sm font-medium transition ${
+                  className={`rounded-lg px-2.5 py-1.5 text-[16px] font-medium transition sm:px-3 ${
                     isActive
-                      ? "bg-[#EEF0FF] font-semibold text-[#5B4EE6]"
+                      ? "bg-[#eef0ff] font-semibold text-[#168fd1]"
                       : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
                   }`}
                 >
@@ -67,14 +60,14 @@ export default function Navbar({
             })}
           </nav>
 
-          <div className="flex items-center gap-2.5 border-l border-slate-200 pl-4">
+          <div className="flex items-center gap-2 border-l border-slate-200 pl-3">
             <button
               type="button"
               onClick={handleResetClick}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50/70 px-3 py-1.5 text-xs font-semibold text-rose-600 transition hover:bg-rose-100"
+              className="inline-flex items-center gap-1 rounded-full bg-[#ea232f] px-3 py-1.5 text-[14px] font-semibold text-white transition hover:bg-[#ca1e29]"
             >
-              <RotateCcw className="h-3.5 w-3.5" />
-              Reset awal
+              <RotateCcw className="h-4.5 w-4.5" />
+              Reset
             </button>
           </div>
         </div>

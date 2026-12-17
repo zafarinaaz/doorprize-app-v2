@@ -15,15 +15,32 @@ import {
   saveDoorprizeState,
 } from "@/utils/storage";
 
+export type ParticipantMode = "number" | "name";
+
+export interface NamedParticipant {
+  id: string;
+  name: string;
+  status: "active" | "taken_out" | "won_regular" | "won_grand";
+}
+
 export default function HomePage() {
   const [activeTab, setActiveTab] = useState<ActiveTab>("prep");
   const [hydrated, setHydrated] = useState<boolean>(false);
   const [persistenceBlocked, setPersistenceBlocked] = useState<boolean>(false);
   const [persistenceError, setPersistenceError] = useState<string | null>(null);
   const [prepDashboardKey, setPrepDashboardKey] = useState<number>(0);
+
+  // Mode peserta: 'number' (default) atau 'name' (terkunci otomatis saat nama masuk, tidak otomatis balik ke 'number')
+  const [participantMode, setParticipantMode] = useState<ParticipantMode>("number");
+
+  // State peserta nomor undian (tetap dipertahankan seperti semula)
   const [participants, setParticipants] = useState<Participant[]>(() =>
     createInitialParticipants(77)
   );
+
+  // State peserta nama undian
+  const [nameParticipants, setNameParticipants] = useState<NamedParticipant[]>([]);
+
   const [prizes, setPrizes] = useState<Prize[]>([]);
   const [winners, setWinners] = useState<WinnerRecord[]>([]);
 
@@ -34,6 +51,18 @@ export default function HomePage() {
         setParticipants(saved.participants);
         setPrizes(saved.prizes);
         setWinners(saved.winners);
+
+        // Opsional: jika di storage tersimpan participantMode / nameParticipants
+        const savedWithMode = saved as typeof saved & {
+          participantMode?: ParticipantMode;
+          nameParticipants?: NamedParticipant[];
+        };
+        if (savedWithMode.participantMode) {
+          setParticipantMode(savedWithMode.participantMode);
+        }
+        if (Array.isArray(savedWithMode.nameParticipants)) {
+          setNameParticipants(savedWithMode.nameParticipants);
+        }
       }
     } catch (error) {
       setPersistenceBlocked(true);
@@ -50,7 +79,13 @@ export default function HomePage() {
   useEffect(() => {
     if (!hydrated || persistenceBlocked) return;
     try {
-      saveDoorprizeState({ participants, prizes, winners });
+      saveDoorprizeState({
+        participants,
+        prizes,
+        winners,
+        // Disertakan agar persist jika storage.ts menerimanya
+        ...( { participantMode, nameParticipants } as Record<string, unknown> ),
+      } as Parameters<typeof saveDoorprizeState>[0]);
     } catch (error) {
       setPersistenceError(
         error instanceof Error
@@ -58,9 +93,19 @@ export default function HomePage() {
           : "Perubahan belum tersimpan di browser."
       );
     }
-  }, [hydrated, participants, persistenceBlocked, prizes, winners]);
+  }, [
+    hydrated,
+    participants,
+    nameParticipants,
+    participantMode,
+    persistenceBlocked,
+    prizes,
+    winners,
+  ]);
 
+  // --- Handler Mode Nomor Undian ---
   const handleGenerateParticipants = (count: number) => {
+    if (participantMode === "name") return;
     setParticipants(createInitialParticipants(count));
     setWinners([]);
   };
@@ -78,6 +123,69 @@ export default function HomePage() {
     );
   };
 
+  // --- Handler Mode Nama Peserta ---
+  const buildNamedList = (rawNames: string[]): NamedParticipant[] => {
+    const seen = new Set<string>();
+    const list: NamedParticipant[] = [];
+
+    for (const raw of rawNames) {
+      const cleaned = raw.trim();
+      if (!cleaned || seen.has(cleaned)) continue;
+      seen.add(cleaned);
+      list.push({
+        id: `np-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+        name: cleaned,
+        status: "active",
+      });
+    }
+    return list;
+  };
+
+  // Tambah satu atau beberapa nama manual -> otomatis lock ke 'name'
+  const handleAddNameParticipants = (rawNames: string[]) => {
+    const incoming = buildNamedList(rawNames);
+    if (incoming.length === 0) return;
+
+    setParticipantMode("name");
+    setNameParticipants((prev) => {
+      const existingNames = new Set(prev.map((item) => item.name));
+      const uniqueNew = incoming.filter((item) => !existingNames.has(item.name));
+      return [...prev, ...uniqueNew];
+    });
+  };
+
+  // Import daftar nama dari file -> replace daftar & lock ke 'name'
+  const handleImportNameParticipants = (rawNames: string[]) => {
+    const imported = buildNamedList(rawNames);
+    setParticipantMode("name");
+    setNameParticipants(imported);
+    setWinners([]);
+  };
+
+  const handleToggleNameTakeOut = (id: string) => {
+    setNameParticipants((prev) =>
+      prev.map((p) => {
+        if (p.id !== id) return p;
+        if (p.status === "won_grand" || p.status === "won_regular") return p;
+        return {
+          ...p,
+          status: p.status === "taken_out" ? "active" : "taken_out",
+        };
+      })
+    );
+  };
+
+  const handleRemoveNameParticipant = (id: string) => {
+    setNameParticipants((prev) => prev.filter((p) => p.id !== id));
+    // Sengaja TIDAK mengubah participantMode kembali ke 'number'
+  };
+
+  const handleClearNameParticipants = () => {
+    setNameParticipants([]);
+    // Sengaja TIDAK mengubah participantMode kembali ke 'number'
+  };
+
+  // --- Handler Hadiah ---
   const handleAddPrize = (
     name: string,
     qty: number,
@@ -138,7 +246,12 @@ export default function HomePage() {
     setPrizes((prev) => prev.filter((p) => p.id !== prizeId));
   };
 
-  const handleRecordWinner = (participantNumber: number, prizeId: string) => {
+  // --- Handler Catat Pemenang (mendukung nomor maupun nama) ---
+  const handleRecordWinner = (
+    participantNumberOrIdentifier: number | string,
+    prizeId: string,
+    winnerName?: string
+  ) => {
     const targetPrize = prizes.find((p) => p.id === prizeId);
     if (!targetPrize || targetPrize.remainingQty <= 0) return;
 
@@ -147,14 +260,29 @@ export default function HomePage() {
       now.getMinutes()
     ).padStart(2, "0")}`;
 
+    const isNameWinner =
+      participantMode === "name" || typeof participantNumberOrIdentifier === "string";
+
+    const numericParticipant =
+      typeof participantNumberOrIdentifier === "number"
+        ? participantNumberOrIdentifier
+        : 0;
+
+    const resolvedWinnerName =
+      winnerName ??
+      (typeof participantNumberOrIdentifier === "string"
+        ? participantNumberOrIdentifier
+        : undefined);
+
     const record: WinnerRecord = {
       id: `win-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-      participantNumber,
+      participantNumber: numericParticipant,
       prizeId: targetPrize.id,
       prizeName: targetPrize.name,
       isGrandPrize: targetPrize.isGrandPrize,
       wonAt,
-    };
+      ...(resolvedWinnerName ? { participantName: resolvedWinnerName } : {}),
+    } as WinnerRecord;
 
     setWinners((prev) => [record, ...prev]);
     setPrizes((prev) =>
@@ -164,16 +292,30 @@ export default function HomePage() {
           : p
       )
     );
-    setParticipants((prev) =>
-      prev.map((p) =>
-        p.number === participantNumber
-          ? {
-              ...p,
-              status: targetPrize.isGrandPrize ? "won_grand" : "won_regular",
-            }
-          : p
-      )
-    );
+
+    if (isNameWinner) {
+      setNameParticipants((prev) =>
+        prev.map((p) =>
+          p.id === participantNumberOrIdentifier || p.name === resolvedWinnerName
+            ? {
+                ...p,
+                status: targetPrize.isGrandPrize ? "won_grand" : "won_regular",
+              }
+            : p
+        )
+      );
+    } else {
+      setParticipants((prev) =>
+        prev.map((p) =>
+          p.number === numericParticipant
+            ? {
+                ...p,
+                status: targetPrize.isGrandPrize ? "won_grand" : "won_regular",
+              }
+            : p
+        )
+      );
+    }
   };
 
   const handleResetAll = async () => {
@@ -182,6 +324,8 @@ export default function HomePage() {
       clearDoorprizeState();
       const fresh = getFreshInitialState();
       setParticipants(fresh.participants);
+      setNameParticipants([]);
+      setParticipantMode("number");
       setPrizes(fresh.prizes);
       setWinners(fresh.winners);
       setPersistenceBlocked(false);
@@ -199,14 +343,26 @@ export default function HomePage() {
 
   if (!hydrated) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#F8F9FB] text-sm font-medium text-slate-500">
+      <div className="flex min-h-screen items-center justify-center bg-[#eaf6fd] text-sm font-medium text-slate-500">
         Memuat data tersimpan di browser...
       </div>
     );
   }
 
+  // Props tambahan yang disuntikkan ke komponen anak
+  const extraProps = {
+    participantMode,
+    onChangeParticipantMode: setParticipantMode,
+    nameParticipants,
+    onAddNameParticipants: handleAddNameParticipants,
+    onImportNameParticipants: handleImportNameParticipants,
+    onToggleNameTakeOut: handleToggleNameTakeOut,
+    onRemoveNameParticipant: handleRemoveNameParticipant,
+    onClearNameParticipants: handleClearNameParticipants,
+  };
+
   return (
-    <div className="min-h-screen bg-[#F8F9FB]">
+    <div className="min-h-screen bg-[#eaf6fd]">
       <Navbar
         activeTab={activeTab}
         onSelectTab={setActiveTab}
@@ -220,7 +376,7 @@ export default function HomePage() {
           {persistenceError}
         </p>
       )}
-      <main className="mx-auto max-w-7xl px-6 py-8">
+      <main className="mx-auto w-full px-4 py-6 sm:px-6">
         {activeTab === "prep" && (
           <PrepDashboard
             key={prepDashboardKey}
@@ -233,7 +389,7 @@ export default function HomePage() {
             onToggleGrandPrize={handleToggleGrandPrize}
             onUpdatePrize={handleUpdatePrize}
             onDeletePrize={handleDeletePrize}
-            onGoToStage={() => setActiveTab("stage")}
+            {...(extraProps as Record<string, unknown>)}
           />
         )}
         {activeTab === "stage" && (
@@ -244,6 +400,7 @@ export default function HomePage() {
             onRecordWinner={handleRecordWinner}
             onBackToPrep={() => setActiveTab("prep")}
             onGoToRecap={() => setActiveTab("recap")}
+            {...(extraProps as Record<string, unknown>)}
           />
         )}
         {activeTab === "recap" && (
@@ -251,6 +408,7 @@ export default function HomePage() {
             participants={participants}
             prizes={prizes}
             winners={winners}
+            {...(extraProps as Record<string, unknown>)}
           />
         )}
       </main>
