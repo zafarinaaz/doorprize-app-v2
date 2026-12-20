@@ -139,16 +139,14 @@ function WinnerRevealCard({
                   ? "h-[min(700px,88dvh)] w-[min(480px,90vw)]"
                   : "h-[280px] w-full max-w-[760px]"
                 : fullscreen
-                  ? "h-[min(560px,72dvh)] w-[min(480px,90vw)]"
-                  : "h-[min(400px,48dvh)] w-[min(480px,90vw)]"
+                  ? "h-[min(560px,72dvh)] w-[min(820px,92vw)]"
+                  : "h-[min(480px,60dvh)] w-[min(640px,92vw)]"
       }`}
       style={
         perItemFullscreen
           ? {
               height: "100%",
-              width: !(perItemRows >= 2)
-                ? "96%"
-                : "100%",
+              width: !(perItemRows >= 2) ? "96%" : "100%",
             }
           : fullscreen && !batchFit
             ? isGpBatch
@@ -165,7 +163,7 @@ function WinnerRevealCard({
                   }
                 : {
                     height: "clamp(340px, 64dvh, 520px)",
-                    width: "clamp(420px, 84vw, 840px)",
+                    width: "clamp(420px, 72vw, 840px)",
                   }
             : undefined
       }
@@ -178,9 +176,13 @@ function WinnerRevealCard({
               ? "w-[98%] border-[2px]"
               : isGpBatch && fullscreen
                 ? "w-[92%] border-[5px]"
-                : fullscreen
-                  ? "w-[92%] border-[6px]"
-                  : "w-[90%] border-[5px]"
+                : isSingleModeCard && fullscreen
+                  ? "w-[95%] border-[6px]"
+                  : isSingleModeCard
+                    ? "w-[94%] border-[5px]"
+                    : fullscreen
+                      ? "w-[92%] border-[6px]"
+                      : "w-[90%] border-[5px]"
         }`}
         style={{ height: whiteCardHeight }}
         data-node-id="I54:754;30:3"
@@ -205,75 +207,77 @@ function WinnerRevealCard({
         )}
 
         <div className="winner-reveal-card__offer relative z-0 flex h-full w-full flex-col items-center justify-center overflow-hidden px-4 text-center text-[#111322]">
-  <p
-    className={`winner-reveal-card__index font-plus-jakarta font-medium ${
-      perItemFullscreen && compactRows
-        ? "text-sm sm:text-base"
-        : perItemFullscreen && !(perItemRows >= 2)
-          ? "text-xl sm:text-2xl lg:text-3xl"
-          : isSingleModeCard && fullscreen
-            ? "text-xl sm:text-2xl"
-            : isSingleModeCard
-              ? "text-base sm:text-xl"
-              : "text-sm sm:text-base"
-    }`}
-  >
-    #{index}
-  </p>
+          <p
+            className={`winner-reveal-card__index font-plus-jakarta font-medium ${
+              perItemFullscreen && compactRows
+                ? "text-sm sm:text-base"
+                : perItemFullscreen && !(perItemRows >= 2)
+                  ? "text-xl sm:text-2xl lg:text-3xl"
+                  : isSingleModeCard && fullscreen
+                    ? "text-xl sm:text-2xl"
+                    : isSingleModeCard
+                      ? "text-base sm:text-xl"
+                      : "text-sm sm:text-base"
+            }`}
+          >
+            #{index}
+          </p>
 
-  <p
-    className={`winner-reveal-card__prize mt-0.5 line-clamp-2 max-w-full break-words font-plus-jakarta font-semibold leading-tight ${
-      perItemFullscreen && compactRows
-        ? "text-base sm:text-xl lg:text-2xl"
-        : perItemFullscreen && !(perItemRows >= 2)
-          ? "text-2xl sm:text-4xl lg:text-5xl"
-          : isSingleModeCard && fullscreen
-            ? "text-3xl sm:text-5xl"
-            : isSingleModeCard
-              ? "text-xl sm:text-3xl"
-              : "text-base sm:text-xl"
-    }`}
-  >
-    {prizeName}
-  </p>
+          <p
+            className={`winner-reveal-card__prize mt-0.5 line-clamp-2 max-w-full break-words font-plus-jakarta font-semibold leading-tight ${
+              perItemFullscreen && compactRows
+                ? "text-base sm:text-xl lg:text-2xl"
+                : perItemFullscreen && !(perItemRows >= 2)
+                  ? "text-2xl sm:text-4xl lg:text-5xl"
+                  : isSingleModeCard && fullscreen
+                    ? "text-3xl sm:text-5xl"
+                    : isSingleModeCard
+                      ? "text-xl sm:text-3xl"
+                      : "text-base sm:text-xl"
+            }`}
+          >
+            {prizeName}
+          </p>
 
-  {isNameMode ? (
-    <p
-    title={String(winnerValue)}
-    className={`winner-reveal-card__name mt-1 max-w-full break-words font-plus-jakarta font-extrabold leading-snug text-[#111322] ${
-      perItemFullscreen && perItemRows === 4 ? "line-clamp-1" : "line-clamp-2"
-    } ${
-      perItemFullscreen && compactRows
-        ? "text-xl sm:text-2xl lg:text-5xl lg:leading-15"
-        : perItemFullscreen && !(perItemRows >= 2)
-          ? "text-3xl sm:text-5xl lg:text-6xl"
-          : isSingleModeCard && fullscreen
-            ? "text-4xl sm:text-6xl"
-            : isSingleModeCard
-              ? "text-2xl sm:text-4xl"
-              : "text-lg sm:text-2xl"
-    }`}
-  >
-    {winnerValue}
-  </p>
-  ) : (
-    <p
-      className={`winner-reveal-card__number mt-1 font-plus-jakarta font-extrabold leading-none ${
-        perItemFullscreen && compactRows
-          ? "text-4xl sm:text-5xl lg:text-6xl"
-          : perItemFullscreen && !(perItemRows >= 2)
-            ? "text-6xl sm:text-8xl lg:text-[7rem]"
-            : isSingleModeCard && fullscreen
-              ? "text-7xl sm:text-9xl"
-              : isSingleModeCard
-                ? "text-5xl sm:text-7xl"
-                : "text-3xl sm:text-5xl"
-      }`}
-    >
-      {winnerValue}
-    </p>
-  )}
-</div>
+          {isNameMode ? (
+            <p
+              title={String(winnerValue)}
+              className={`winner-reveal-card__name mt-1 max-w-full break-words font-plus-jakarta font-extrabold leading-snug text-[#111322] ${
+                perItemFullscreen && perItemRows === 4
+                  ? "line-clamp-1"
+                  : "line-clamp-2"
+              } ${
+                perItemFullscreen && compactRows
+                  ? "text-xl sm:text-2xl lg:text-5xl lg:leading-tight"
+                  : perItemFullscreen && !(perItemRows >= 2)
+                    ? "text-3xl sm:text-5xl lg:text-6xl"
+                    : isSingleModeCard && fullscreen
+                      ? "text-4xl sm:text-6xl"
+                      : isSingleModeCard
+                        ? "text-2xl sm:text-4xl"
+                        : "text-lg sm:text-2xl"
+              }`}
+            >
+              {winnerValue}
+            </p>
+          ) : (
+            <p
+              className={`winner-reveal-card__number mt-1 font-plus-jakarta font-extrabold leading-none ${
+                perItemFullscreen && compactRows
+                  ? "text-4xl sm:text-5xl lg:text-6xl"
+                  : perItemFullscreen && !(perItemRows >= 2)
+                    ? "text-6xl sm:text-8xl lg:text-[7rem]"
+                    : isSingleModeCard && fullscreen
+                      ? "text-7xl sm:text-9xl"
+                      : isSingleModeCard
+                        ? "text-5xl sm:text-7xl"
+                        : "text-3xl sm:text-5xl"
+              }`}
+            >
+              {winnerValue}
+            </p>
+          )}
+        </div>
 
         {showGiftBox && (
           <div
@@ -333,14 +337,13 @@ export default function DrawStage({
     ""
   );
 
-  // State khusus mode "Per item" dan "Sekaligus banyak"
   const [batchSlots, setBatchSlots] = useState<BatchSlot[]>([]);
   const [revealedCount, setRevealedCount] = useState<number>(0);
 
-  // Fullscreen khusus layer gelap
   const [isStageFullscreen, setIsStageFullscreen] = useState<boolean>(false);
   const stageContainerRef = useRef<HTMLElement | null>(null);
 
+  const roundIdRef = useRef<number>(0);
   const intervalRef = useRef<number | null>(null);
   const timeoutRef = useRef<number | null>(null);
   const revealIntervalRef = useRef<number | null>(null);
@@ -348,6 +351,8 @@ export default function DrawStage({
   const plannedBatchRef = useRef<BatchSlot[]>([]);
   const recordedBatchKeysRef = useRef<Set<string>>(new Set());
   const confettiFiredRef = useRef<boolean>(false);
+  const confettiCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const confettiTimerRef = useRef<number | null>(null);
 
   const availablePrizes = prizes.filter(
     (p) => p.remainingQty > 0 && p.isGrandPrize === isGrandPrizeMode
@@ -358,11 +363,35 @@ export default function DrawStage({
     0
   );
 
-  const activePrize = lockedPrizeId
+  const lockedPrize = lockedPrizeId
     ? prizes.find((p) => p.id === lockedPrizeId) || null
-    : availablePrizes.find((p) => p.id === selectedPrizeId) ||
-      availablePrizes[0] ||
-      null;
+    : null;
+
+  const activePrize =
+    (lockedPrize &&
+    lockedPrize.remainingQty > 0 &&
+    lockedPrize.isGrandPrize === isGrandPrizeMode
+      ? lockedPrize
+      : null) ||
+    availablePrizes.find((p) => p.id === selectedPrizeId) ||
+    availablePrizes[0] ||
+    null;
+
+  useEffect(() => {
+    if (isRolling) return;
+    if (
+      lockedPrizeId &&
+      !availablePrizes.some((p) => p.id === lockedPrizeId)
+    ) {
+      setLockedPrizeId(null);
+    }
+    if (
+      selectedPrizeId &&
+      !availablePrizes.some((p) => p.id === selectedPrizeId)
+    ) {
+      setSelectedPrizeId(availablePrizes[0]?.id ?? "");
+    }
+  }, [availablePrizes, isRolling, lockedPrizeId, selectedPrizeId]);
 
   const eligibleCandidates: DrawCandidate[] = isNameMode
     ? nameParticipants
@@ -445,7 +474,16 @@ export default function DrawStage({
     return [str[0], str[1], str[2]];
   };
 
-  const cleanupTimers = () => {
+  const clearConfetti = useCallback(() => {
+    if (confettiTimerRef.current !== null) {
+      window.clearTimeout(confettiTimerRef.current);
+      confettiTimerRef.current = null;
+    }
+    confettiCanvasRef.current?.remove();
+    confettiCanvasRef.current = null;
+  }, []);
+
+  const cleanupTimers = useCallback(() => {
     if (intervalRef.current !== null) {
       window.clearInterval(intervalRef.current);
       intervalRef.current = null;
@@ -458,10 +496,13 @@ export default function DrawStage({
       window.clearInterval(revealIntervalRef.current);
       revealIntervalRef.current = null;
     }
-  };
+    clearConfetti();
+  }, [clearConfetti]);
 
   const triggerStageConfetti = useCallback(
     (particleCount: number, spread: number) => {
+      clearConfetti();
+
       const fullscreenContainer =
         document.fullscreenElement as HTMLElement | null;
       const target = fullscreenContainer || document.body;
@@ -475,6 +516,7 @@ export default function DrawStage({
       canvas.style.zIndex = "9999";
 
       target.appendChild(canvas);
+      confettiCanvasRef.current = canvas;
 
       const stageConfetti = confetti.create(canvas, {
         resize: true,
@@ -492,9 +534,11 @@ export default function DrawStage({
         origin: { x: 0.5, y: 0.55 },
       });
 
-      window.setTimeout(() => canvas.remove(), 3200);
+      confettiTimerRef.current = window.setTimeout(() => {
+        clearConfetti();
+      }, 3200);
     },
-    []
+    [clearConfetti]
   );
 
   useEffect(() => {
@@ -503,12 +547,26 @@ export default function DrawStage({
       return;
     }
     if (confettiFiredRef.current) return;
-    if (drawMode === "single" && !lastAnnouncement.startsWith("Selamat ")) {
+    if (drawMode === "single") {
+      if (
+        !lastAnnouncement.startsWith("Selamat ") ||
+        singleWinnerValue === ""
+      ) {
+        return;
+      }
+    } else if (batchSlots.length === 0) {
       return;
     }
     confettiFiredRef.current = true;
     triggerStageConfetti(110, 75);
-  }, [drawMode, lastAnnouncement, roundFinished, triggerStageConfetti]);
+  }, [
+    batchSlots.length,
+    drawMode,
+    lastAnnouncement,
+    roundFinished,
+    singleWinnerValue,
+    triggerStageConfetti,
+  ]);
 
   useEffect(() => {
     const handleFsChange = () => {
@@ -550,7 +608,9 @@ export default function DrawStage({
 
   const handleToggleGrandPrizeMode = () => {
     if (isRolling) return;
+    roundIdRef.current += 1;
     cleanupTimers();
+    confettiFiredRef.current = false;
     const nextMode = !isGrandPrizeMode;
     setIsGrandPrizeMode(nextMode);
     setSelectedPrizeId("");
@@ -570,7 +630,9 @@ export default function DrawStage({
     nextMode: "single" | "per_item" | "batch"
   ) => {
     if (isRolling) return;
+    roundIdRef.current += 1;
     cleanupTimers();
+    confettiFiredRef.current = false;
     setDrawMode(nextMode);
     setLockedPrizeId(null);
     setRoundFinished(false);
@@ -585,10 +647,12 @@ export default function DrawStage({
   };
 
   const startAdventReveal = useCallback(
-    (slots: BatchSlot[]) => {
+    (slots: BatchSlot[], roundId: number) => {
+      if (roundIdRef.current !== roundId) return;
+
       if (slots.length === 0) {
         setIsRolling(false);
-        setRoundFinished(true);
+        setRoundFinished(false);
         return;
       }
 
@@ -598,6 +662,14 @@ export default function DrawStage({
       setRevealedCount(0);
 
       const revealNextCard = () => {
+        if (roundIdRef.current !== roundId) {
+          if (revealIntervalRef.current !== null) {
+            window.clearInterval(revealIntervalRef.current);
+            revealIntervalRef.current = null;
+          }
+          return;
+        }
+
         if (currentIdx >= slots.length) {
           if (revealIntervalRef.current !== null) {
             window.clearInterval(revealIntervalRef.current);
@@ -633,53 +705,63 @@ export default function DrawStage({
     [commitBatchWinnersOnce]
   );
 
-  const finalizeSingleWinner = useCallback(() => {
-    if (intervalRef.current !== null) {
-      window.clearInterval(intervalRef.current);
-      intervalRef.current = null;
-    }
-    if (timeoutRef.current !== null) {
-      window.clearTimeout(timeoutRef.current);
-      timeoutRef.current = null;
-    }
+  const finalizeSingleWinner = useCallback(
+    (roundId: number) => {
+      if (roundIdRef.current !== roundId) return;
 
-    setIsRolling(false);
-    setRoundFinished(true);
+      if (intervalRef.current !== null) {
+        window.clearInterval(intervalRef.current);
+        intervalRef.current = null;
+      }
+      if (timeoutRef.current !== null) {
+        window.clearTimeout(timeoutRef.current);
+        timeoutRef.current = null;
+      }
 
-    const prizeToAward = activePrize;
-    if (!prizeToAward || eligibleCandidates.length === 0) return;
+      const prizeToAward = activePrize;
+      if (!prizeToAward || eligibleCandidates.length === 0) {
+        setIsRolling(false);
+        setRoundFinished(false);
+        return;
+      }
 
-    const chosen =
-      currentCandidateRef.current ??
-      eligibleCandidates[
-        Math.floor(Math.random() * eligibleCandidates.length)
-      ];
+      const chosen =
+        currentCandidateRef.current ??
+        eligibleCandidates[
+          Math.floor(Math.random() * eligibleCandidates.length)
+        ];
 
-    const formattedValue = chosen.isName
-      ? chosen.displayValue
-      : Number(chosen.displayValue);
+      const formattedValue = chosen.isName
+        ? chosen.displayValue
+        : Number(chosen.displayValue);
 
-    setSingleWinnerValue(formattedValue);
-    if (chosen.isName) {
-      setRollingName(chosen.displayValue);
-    } else {
-      setDigits(formatRollingDigits(chosen));
-    }
+      setSingleWinnerValue(formattedValue);
+      if (chosen.isName) {
+        setRollingName(chosen.displayValue);
+      } else {
+        setDigits(formatRollingDigits(chosen));
+      }
 
-    setLastAnnouncement(
-      chosen.isName
-        ? `Selamat ${chosen.displayValue} memenangkan ${prizeToAward.name}!`
-        : `Selamat Nomor ${String(chosen.displayValue).padStart(3, "0")} memenangkan ${prizeToAward.name}!`
-    );
+      setLastAnnouncement(
+        chosen.isName
+          ? `Selamat ${chosen.displayValue} memenangkan ${prizeToAward.name}!`
+          : `Selamat Nomor ${String(chosen.displayValue).padStart(3, "0")} memenangkan ${prizeToAward.name}!`
+      );
 
-    onRecordWinner(
-      chosen.identifier,
-      prizeToAward.id,
-      chosen.isName ? chosen.displayValue : undefined
-    );
-  }, [activePrize, eligibleCandidates, onRecordWinner]);
+      setIsRolling(false);
+      setRoundFinished(true);
+
+      onRecordWinner(
+        chosen.identifier,
+        prizeToAward.id,
+        chosen.isName ? chosen.displayValue : undefined
+      );
+    },
+    [activePrize, eligibleCandidates, onRecordWinner]
+  );
 
   const stopBatchRollingAndReveal = useCallback(() => {
+    const activeRoundId = roundIdRef.current;
     if (intervalRef.current !== null) {
       window.clearInterval(intervalRef.current);
       intervalRef.current = null;
@@ -688,13 +770,13 @@ export default function DrawStage({
       window.clearTimeout(timeoutRef.current);
       timeoutRef.current = null;
     }
-    startAdventReveal(plannedBatchRef.current);
+    startAdventReveal(plannedBatchRef.current, activeRoundId);
   }, [startAdventReveal]);
 
   const startDraw = () => {
     if (isRolling) {
       if (drawMode === "single") {
-        finalizeSingleWinner();
+        finalizeSingleWinner(roundIdRef.current);
       } else {
         stopBatchRollingAndReveal();
       }
@@ -705,6 +787,11 @@ export default function DrawStage({
       alert("Tidak ada peserta eligible yang tersisa untuk diundi.");
       return;
     }
+
+    roundIdRef.current += 1;
+    const roundId = roundIdRef.current;
+    cleanupTimers();
+    confettiFiredRef.current = false;
 
     if (drawMode === "single") {
       if (!activePrize) {
@@ -719,6 +806,7 @@ export default function DrawStage({
       setSingleWinnerValue("");
 
       intervalRef.current = window.setInterval(() => {
+        if (roundIdRef.current !== roundId) return;
         const randomItem =
           eligibleCandidates[
             Math.floor(Math.random() * eligibleCandidates.length)
@@ -732,7 +820,7 @@ export default function DrawStage({
       }, 65);
 
       timeoutRef.current = window.setTimeout(() => {
-        finalizeSingleWinner();
+        finalizeSingleWinner(roundId);
       }, 5000);
       return;
     }
@@ -773,6 +861,7 @@ export default function DrawStage({
       );
 
       intervalRef.current = window.setInterval(() => {
+        if (roundIdRef.current !== roundId) return;
         const randomItem =
           eligibleCandidates[
             Math.floor(Math.random() * eligibleCandidates.length)
@@ -786,7 +875,8 @@ export default function DrawStage({
       }, 65);
 
       timeoutRef.current = window.setTimeout(() => {
-        stopBatchRollingAndReveal();
+        if (roundIdRef.current !== roundId) return;
+        startAdventReveal(plannedBatchRef.current, roundId);
       }, 5000);
       return;
     }
@@ -835,6 +925,7 @@ export default function DrawStage({
     );
 
     intervalRef.current = window.setInterval(() => {
+      if (roundIdRef.current !== roundId) return;
       const randomItem =
         eligibleCandidates[
           Math.floor(Math.random() * eligibleCandidates.length)
@@ -848,12 +939,17 @@ export default function DrawStage({
     }, 65);
 
     timeoutRef.current = window.setTimeout(() => {
-      stopBatchRollingAndReveal();
+      if (roundIdRef.current !== roundId) return;
+      startAdventReveal(plannedBatchRef.current, roundId);
     }, 5000);
   };
 
   const handleNextRound = () => {
+    if (isRolling) return;
+    roundIdRef.current += 1;
     cleanupTimers();
+    confettiFiredRef.current = false;
+
     const prevPrize = prizes.find((p) => p.id === lockedPrizeId);
 
     setRoundFinished(false);
@@ -885,8 +981,11 @@ export default function DrawStage({
   };
 
   useEffect(() => {
-    return () => cleanupTimers();
-  }, []);
+    return () => {
+      roundIdRef.current += 1;
+      cleanupTimers();
+    };
+  }, [cleanupTimers]);
 
   const displayedSingleWinner =
     singleWinnerValue !== ""
@@ -989,7 +1088,7 @@ export default function DrawStage({
             <label className="block text-[14px] font-medium text-slate-600">
               Pilih hadiah
               {drawMode === "per_item" && activePrize
-                ? `(${Math.min(activePrize.remainingQty, eligibleCandidates.length)} unit)`
+                ? ` (${Math.min(activePrize.remainingQty, eligibleCandidates.length)} unit)`
                 : ""}
             </label>
             <select
@@ -1018,8 +1117,7 @@ export default function DrawStage({
           <div className="justify-self-end rounded-lg bg-slate-50 px-3 py-1.5 text-md">
             <span className="text-slate-500">Total diundi: </span>
             <strong className="text-slate-900">
-              {Math.min(totalAvailableUnitsInMode, eligibleCandidates.length)}{" "}
-              pemenang
+              {Math.min(totalAvailableUnitsInMode, eligibleCandidates.length)}
             </strong>
           </div>
         )}
@@ -1071,7 +1169,7 @@ export default function DrawStage({
                       Buka Langsung
                     </button>
                   )}
-                  {roundFinished && (
+                  {roundFinished && !isRolling && (
                     <button
                       type="button"
                       onClick={handleNextRound}
@@ -1093,9 +1191,7 @@ export default function DrawStage({
 
               <div className="relative z-10 my-1 flex min-h-0 w-full max-w-none flex-1 flex-col items-center overflow-hidden text-center">
                 <h2 className="shrink-0 font-extrabold tracking-wide text-white uppercase text-2xl leading-tight sm:text-4xl lg:text-6xl">
-                  {activePrize
-                    ? `${activePrize.name}`
-                    : "PEMENANG PER ITEM"}
+                  {activePrize ? `${activePrize.name}` : "PEMENANG PER ITEM"}
                 </h2>
                 <p className="mt-0.5 shrink-0 text-xs font-medium text-slate-200 sm:text-sm">
                   {isRolling && revealedCount === 0
@@ -1184,7 +1280,7 @@ export default function DrawStage({
                       Buka Langsung
                     </button>
                   )}
-                  {roundFinished && (
+                  {roundFinished && !isRolling && (
                     <button
                       type="button"
                       onClick={handleNextRound}
@@ -1370,7 +1466,7 @@ export default function DrawStage({
                 </div>
 
                 <div className="flex items-center gap-2">
-                  {roundFinished && (
+                  {roundFinished && !isRolling && (
                     <button
                       type="button"
                       onClick={handleNextRound}
@@ -1475,7 +1571,7 @@ export default function DrawStage({
                       Buka Langsung
                     </button>
                   )}
-                  {roundFinished && (
+                  {roundFinished && !isRolling && (
                     <button
                       type="button"
                       onClick={handleNextRound}
@@ -1644,9 +1740,7 @@ export default function DrawStage({
                     {!roundFinished && (
                       <>
                         <p className="text-xs font-semibold tracking-widest text-slate-400 uppercase sm:text-sm">
-                          {roundFinished
-                            ? "PEMENANG HADIAH"
-                            : "HADIAH YANG DIUNDI"}
+                          HADIAH YANG DIUNDI
                         </p>
                         <div className="mt-1.5 flex flex-wrap items-center justify-center gap-2.5">
                           <h2
@@ -1841,7 +1935,8 @@ export default function DrawStage({
                       </>
                     )}
                   </button>
-                ) : drawMode === "single" || drawMode === "per_item" ? (
+                ) : (drawMode === "single" || drawMode === "per_item") &&
+                  !isRolling ? (
                   <button
                     type="button"
                     onClick={handleNextRound}
